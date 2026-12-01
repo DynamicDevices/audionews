@@ -44,10 +44,15 @@ def ai_analyze_stories(
     response = anthropic_client.messages.create(
         model=model_cfg["name"],
         max_tokens=model_cfg["analysis_max_tokens"],
-        temperature=model_cfg["analysis_temperature"],
+        # Sonnet 5.5 rejects sampling parameters and enables thinking by default.
+        # Keep these short JSON responses within the existing text token budget.
+        extra_body={
+            "thinking": {"type": "between_tools"},
+            "output_config": {"effort": "low"},
+        },
         messages=[{"role": "user", "content": system_instruction}],
     )
-    response_text = response.content[0].text.strip()
+    response_text = "".join(block.text for block in response.content if block.type == "text").strip()
     cleaned = response_text
     if cleaned.startswith("```json"):
         cleaned = cleaned[7:]
@@ -190,7 +195,10 @@ async def ai_synthesize_content(
     response = anthropic_client.messages.create(
         model=model_cfg["name"],
         max_tokens=model_cfg["synthesis_max_tokens"],
-        temperature=model_cfg["synthesis_temperature"],
+        extra_body={
+            "thinking": {"type": "between_tools"},
+            "output_config": {"effort": "low"},
+        },
         messages=[{"role": "user", "content": f"{system_msg} {prompt}"}],
     )
-    return response.content[0].text.strip()
+    return "".join(block.text for block in response.content if block.type == "text").strip()
