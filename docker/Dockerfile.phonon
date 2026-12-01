@@ -1,0 +1,30 @@
+# Isolated, offline Bryony image; do not overwrite the existing Qwen image.
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+    python3 python3-venv ffmpeg curl ca-certificates git git-lfs \
+    libportaudio2 libgomp1 && rm -rf /var/lib/apt/lists/* && git lfs install
+
+# Keep the hash-locked inference wheels separate from digest dependencies.
+RUN python3 -m venv /opt/phonon && \
+    curl -fsSL https://raw.githubusercontent.com/agent-skills-exchange/phonon-voice/9d1c31f7e99a99e0ab1bbf6451a479ed04bc1ee5/requirements.lock -o /opt/phonon/requirements.lock && \
+    echo '76b5c367d97466ae59f8753e3eefd7a77a02771dd7aa19aa96fc578d9138c24e  /opt/phonon/requirements.lock' | sha256sum -c - && \
+    /opt/phonon/bin/pip install --no-cache-dir --require-hashes --only-binary=:all: -r /opt/phonon/requirements.lock && \
+    curl -fsSL https://raw.githubusercontent.com/agent-skills-exchange/phonon-voice/9d1c31f7e99a99e0ab1bbf6451a479ed04bc1ee5/scripts/render.py -o /opt/phonon/render.py && \
+    echo '17f68fdda276ae9555f576d698aa2e343c14963314a9e2ba24544cfab3f7d8f4  /opt/phonon/render.py' | sha256sum -c - && \
+    curl -fsSL https://raw.githubusercontent.com/agent-skills-exchange/phonon-voice/9d1c31f7e99a99e0ab1bbf6451a479ed04bc1ee5/LICENSE -o /opt/phonon/LICENSE.renderer
+
+COPY docker/phonon-assets.json /opt/phonon/config.json
+COPY docker/prepare_phonon_assets.py docker/PHONON-NOTICES.md /opt/phonon/
+RUN /opt/phonon/bin/python /opt/phonon/prepare_phonon_assets.py /opt/phonon/config.json && \
+    curl -fsSL https://www.apache.org/licenses/LICENSE-2.0.txt -o /opt/phonon/LICENSE.models && \
+    curl -fsSL https://huggingface.co/gradium/phonon-31m-en/raw/8f7a37c94a4c58b04c8287300c53f11d2e208eae/README.md -o /opt/phonon/MODEL-CARD.phonon.md && \
+    curl -fsSL https://huggingface.co/gradium/phonon-mimi/raw/33519be1a8e61c6fa00c6e154e2d38e76a367919/README.md -o /opt/phonon/MODEL-CARD.mimi.md && \
+    curl -fsSL https://huggingface.co/gradium/phonon-voices/raw/0ee17205f254b5abc43b266c8a0f215565c352f7/README.md -o /opt/phonon/MODEL-CARD.voices.md
+
+RUN python3 -m venv /opt/digest
+ENV PATH="/opt/digest/bin:${PATH}"
+WORKDIR /workspace
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+CMD ["python", "--version"]
