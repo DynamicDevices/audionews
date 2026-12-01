@@ -504,21 +504,34 @@
                 return this.generateContent(language);
             }
             
-            generateContent(language) {
+            async generateContent(language) {
                 const config = this.languages[language];
                 if (!config) {
                     console.error(`No configuration found for ${language}. Available languages:`, Object.keys(this.languages));
                     throw new Error(`No configuration found for ${language}`);
                 }
                 
-                const today = new Date().toISOString().split('T')[0].replace(/-/g, '_');
-                const audioFile = `${language}/audio/news_digest_ai_${today}.mp3`;
-                
-                // Check if this is a new language without content yet
-                const isNewLanguage = !['en_GB', 'fr_FR', 'de_DE'].includes(language);
-                if (isNewLanguage) {
-                    return this.generateComingSoonContent(config, language);
+                // Publication can lag the calendar. Never invent an episode URL.
+                const feedResponse = await fetch(`${language}/podcast.rss`, {cache: 'no-store'});
+                if (!feedResponse.ok) throw new Error('Published episode feed unavailable');
+                const feed = new DOMParser().parseFromString(await feedResponse.text(), 'application/xml');
+                const enclosure = feed.querySelector('item enclosure');
+                if (feed.querySelector('parsererror') || !enclosure) {
+                    throw new Error('No published audio episode');
                 }
+                const episode = new URL(enclosure.getAttribute('url'), window.location.href);
+                const prefix = `/${language}/audio/news_digest_ai_`;
+                const filename = episode.pathname.slice(prefix.length);
+                if (episode.origin !== window.location.origin || !episode.pathname.startsWith(prefix) ||
+                    !/^\d{4}_\d{2}_\d{2}\.mp3$/.test(filename) || episode.search || episode.hash) {
+                    throw new Error('Invalid published episode URL');
+                }
+                const audioFile = episode.pathname;
+                const audioResponse = await fetch(audioFile, {method: 'HEAD', cache: 'no-store'});
+                if (!audioResponse.ok || Number(audioResponse.headers.get('Content-Length')) < 1024) {
+                    throw new Error('Published audio unavailable or empty');
+                }
+                const today = filename.slice(0, -4);
                 
                 return `
                     <!-- Today's audio digest -->
