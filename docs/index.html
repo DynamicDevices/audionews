@@ -526,11 +526,14 @@
                     !/^\d{4}_\d{2}_\d{2}\.mp3$/.test(filename) || episode.search || episode.hash) {
                     throw new Error('Invalid published episode URL');
                 }
-                const audioFile = episode.pathname;
+                let audioFile = episode.pathname;
                 const audioResponse = await fetch(audioFile, {method: 'HEAD', cache: 'no-store'});
                 if (!audioResponse.ok || Number(audioResponse.headers.get('Content-Length')) < 1024) {
                     throw new Error('Published audio unavailable or empty');
                 }
+                // A failed morning publication can leave a cached 404 for this
+                // date's URL. Bind playback to the verified published file size.
+                audioFile += `?v=${Number(audioResponse.headers.get('Content-Length'))}`;
                 const today = filename.slice(0, -4);
                 
                 return `

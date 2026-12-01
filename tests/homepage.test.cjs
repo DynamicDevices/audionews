@@ -32,7 +32,7 @@ function fixture({url = 'https://audionews.uk/en_GB/audio/news_digest_ai_2026_11
 test('homepage uses the published episode rather than the current date', async () => {
     const {app, calls} = fixture();
     const content = await app.generateContent('en_GB');
-    assert.match(content, /src="\/en_GB\/audio\/news_digest_ai_2026_11_30.mp3"/);
+    assert.match(content, /src="\/en_GB\/audio\/news_digest_ai_2026_11_30.mp3\?v=4026765"/);
     assert.match(content, /datetime="2026-11-30"/);
     assert.equal(calls[1][1].method, 'HEAD');
 });

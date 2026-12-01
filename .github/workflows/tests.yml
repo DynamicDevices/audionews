@@ -29,7 +29,7 @@ jobs:
         run: |
           # Offline tests mock audio decoding, so FFmpeg is not needed here.
           # Live speech smoke tests run separately with their own dependencies.
-          python -m unittest tests.test_config tests.test_ai_analysis tests.test_tts_dependencies tests.test_tts_fallback tests.test_phonon -v
+          python -m unittest tests.test_config tests.test_ai_analysis tests.test_tts_dependencies tests.test_tts_fallback tests.test_phonon tests.test_website_audio_links -v
 
       - name: Homepage publication regressions
         run: node --test tests/homepage.test.cjs
