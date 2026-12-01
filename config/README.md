@@ -18,11 +18,14 @@ Controls all AI-related prompts and model settings.
   - `{previous_context}` enables context-aware generation to avoid repetition across themes
   - Each language has a `max_words` field (80 for most languages, 100 for BellaNews)
 - `ai_model`: Claude model configuration
-  - `name`: Model identifier (e.g., "claude-sonnet-4-5-20250929")
+  - `name`: Model identifier (currently "claude-sonnet-5-5")
   - `analysis_max_tokens`: Max tokens for story analysis (1500)
-  - `analysis_temperature`: Temperature for analysis (0.1 for consistency)
   - `synthesis_max_tokens`: Max tokens for content synthesis (300)
-  - `synthesis_temperature`: Temperature for synthesis (0.4 for creativity)
+
+Sonnet 5.5 rejects temperature and other sampling parameters. Requests use
+`thinking: {"type": "between_tools"}` with low effort to avoid up-front thinking
+consuming these short text budgets. These fields use the SDK's `extra_body`
+so the existing container SDK can forward the newer API options.
 
 **Supported Languages:**
 - `en_GB`: English (UK) - **Active**
@@ -99,11 +102,9 @@ Update the `ai_model` section in `ai_prompts.json`:
 ```json
 {
   "ai_model": {
-    "name": "claude-sonnet-4-5-20250929",
+    "name": "claude-sonnet-5-5",
     "analysis_max_tokens": 1500,
-    "analysis_temperature": 0.1,
-    "synthesis_max_tokens": 300,
-    "synthesis_temperature": 0.4
+    "synthesis_max_tokens": 300
   }
 }
 ```

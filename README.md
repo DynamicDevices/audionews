@@ -193,7 +193,7 @@ Edit `config/ai_prompts.json` to change:
 - System messages (tone, style, instructions)
 - Analysis prompts (how stories are categorized)
 - Synthesis prompts (how summaries are generated)
-- AI model settings (temperature, max tokens)
+- AI model settings (model identifier and token limits)
 
 ### 4. Customize Voices
 
