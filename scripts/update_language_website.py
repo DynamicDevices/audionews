@@ -11,6 +11,13 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+def update_audio_links(html, today_str, audio_size):
+    """Bypass cached pre-publication errors, including after same-day rerenders."""
+    audio_filename = f"audio/news_digest_ai_{today_str}.mp3?v={audio_size}"
+    html = re.sub(r'<source src="audio/[^"]*"', f'<source src="{audio_filename}"', html)
+    html = re.sub(r'href="audio/news_digest_ai_\d{4}_\d{2}_\d{2}\.mp3(?:\?v=\d+)?"', f'href="{audio_filename}"', html)
+    return re.sub(r'<link rel="preload" href="audio/[^"]*" as="audio"', f'<link rel="preload" href="{audio_filename}" as="audio"', html)
+
 def format_date_localized(date_obj, language):
     """Format date with localized month names"""
     # Month names by language
@@ -203,14 +210,7 @@ def update_language_page(language='en_GB'):
         )
         
         # Update audio source (relative path from language directory)
-        audio_filename = f"audio/news_digest_ai_{today_str}.mp3"
-        html = re.sub(r'<source src="audio/[^"]*"', f'<source src="{audio_filename}"', html)
-        
-        # Update every download/fallback link to today's audio (any attribute order)
-        html = re.sub(r'href="audio/news_digest_ai_\d{4}_\d{2}_\d{2}\.mp3"', f'href="{audio_filename}"', html)
-        
-        # Update preload link in head
-        html = re.sub(r'<link rel="preload" href="audio/[^"]*" as="audio"', f'<link rel="preload" href="{audio_filename}" as="audio"', html)
+        html = update_audio_links(html, today_str, audio_size)
         
         # JSON-LD AudioObject: contentUrl (correct language path), datePublished, duration
         base_url = "https://audionews.uk"
