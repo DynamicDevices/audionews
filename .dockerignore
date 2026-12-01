@@ -1,0 +1,5 @@
+# Runtime images receive only build inputs, never the checkout, audio or secrets.
+**
+!requirements.txt
+!docker/
+!docker/**

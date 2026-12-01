@@ -1,12 +1,13 @@
 {
   "voices": {
     "en_GB": {
-      "name": "en-IE-EmilyNeural",
-      "display_name": "Irish Emily Neural",
-      "language": "English (Ireland)",
+      "name": "phonon_bryony",
+      "edge_voice": "en-IE-EmilyNeural",
+      "display_name": "Bryony (Phonon)",
+      "language": "English (UK)",
       "gender": "Female",
-      "provider": "Edge TTS",
-      "tts_provider": "dd_tts",
+      "provider": "Phonon / Moonshine Voice",
+      "tts_provider": "phonon",
       "dd_style": "neutral",
       "pocket_voice": "alba",
       "elevenlabs_voice_id": "8UiZmugqRl2JWvkN3NrW"
@@ -80,18 +81,27 @@
       "elevenlabs_voice_id": "DTZOFDiEo6RpVklQfFpj"
     },
     "bella": {
-      "name": "en-GB-SoniaNeural",
-      "display_name": "Sonia Neural",
-      "language": "English (Ireland) - Business/Finance",
+      "name": "phonon_bryony",
+      "edge_voice": "en-GB-SoniaNeural",
+      "display_name": "Bryony (Phonon)",
+      "language": "English (UK) - Business/Finance",
       "gender": "Female",
-      "provider": "Edge TTS",
-      "tts_provider": "dd_tts",
+      "provider": "Phonon / Moonshine Voice",
+      "tts_provider": "phonon",
       "dd_style": "neutral",
       "pocket_voice": "alba",
       "elevenlabs_voice_id": "EQu48Nbp4OqDxsnYh27f"
     }
   },
   "tts_settings": {
+    "phonon": {
+      "voice": "phonon_bryony",
+      "language": "en-gb",
+      "temperature": 0.3,
+      "sdk_version": "0.1.6",
+      "request_timeout_s": 600,
+      "note": "Offline isolated renderer in the Phonon image. Fail visibly on errors; Edge/Qwen recovery requires an explicit provider override."
+    },
     "edge_tts": {
       "max_retries": 5,
       "initial_retry_delay": 5,
@@ -128,7 +138,7 @@
     "fallback": {
       "enabled": true,
       "provider": "edge_tts",
-      "note": "CI only: if the self-hosted dd_tts endpoint fails its health preflight, the daily workflow falls back to edge_tts so the accessibility service still ships. ElevenLabs retired 2026-07."
+      "note": "Legacy dd_tts service-availability fallback. Phonon fails visibly; recovery requires an explicit provider override. ElevenLabs retired 2026-07."
     }
   },
   "audio_settings": {

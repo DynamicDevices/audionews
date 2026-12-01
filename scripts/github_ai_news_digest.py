@@ -55,11 +55,11 @@ class GitHubAINewsDigest:
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
         }
-        self.voice_name = self.config["voice"]
         voice_cfg = VOICE_CONFIG.get("voices", {}).get(language, {})
+        self.voice_name = voice_cfg.get("edge_voice") or self.config["voice"]
         self.tts_provider = (tts_provider_override or voice_cfg.get("tts_provider") or "edge_tts").lower()
-        if self.tts_provider not in ("edge_tts", "pocket_tts", "elevenlabs", "dd_tts"):
-            self.tts_provider = "edge_tts"
+        if self.tts_provider not in ("edge_tts", "pocket_tts", "elevenlabs", "dd_tts", "phonon"):
+            raise ValueError(f"Unsupported TTS provider: {self.tts_provider}")
         self.pocket_voice = voice_cfg.get("pocket_voice") or VOICE_CONFIG.get("tts_settings", {}).get("pocket_tts", {}).get("voice") or "alba"
         self.elevenlabs_voice_id = (
             voice_cfg.get("elevenlabs_voice_id")
@@ -111,7 +111,7 @@ class GitHubAINewsDigest:
                 )
             print(f"\n📄 Using existing transcript (no API): {text_filename}")
             digest_text = tts_module.parse_existing_transcript(text_filename)
-            if self.tts_provider in ("pocket_tts", "elevenlabs", "dd_tts"):
+            if self.tts_provider in ("pocket_tts", "elevenlabs", "dd_tts", "phonon"):
                 digest_text = tts_module.reverse_edge_tts_edits(digest_text)
                 print(f"   📝 Using unedited text for {self.tts_provider} (Edge TTS edits reversed)")
             os.makedirs(os.path.dirname(audio_filename), exist_ok=True)
@@ -239,7 +239,7 @@ async def main() -> None:
     )
     parser.add_argument(
         "--tts-provider",
-        choices=["edge_tts", "pocket_tts", "elevenlabs", "dd_tts"],
+        choices=["edge_tts", "pocket_tts", "elevenlabs", "dd_tts", "phonon"],
         default=None,
         help="TTS provider override (default: use per-language config)",
     )

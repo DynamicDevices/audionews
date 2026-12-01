@@ -43,7 +43,7 @@ audio-transcription/
 │   ├── fetch.py          # Headline fetching from news sources
 │   ├── ai_analysis.py    # AI story analysis and synthesis
 │   ├── digest_synthesis.py # Digest text assembly and TTS normalization
-│   └── tts.py            # TTS (Edge / Pocket / ElevenLabs) and audio output
+│   └── tts.py            # TTS provider routing and audio output
 ├── scripts/              # Python scripts
 │   ├── github_ai_news_digest.py      # Main generator (orchestrator)
 │   ├── generate_podcast_rss.py       # Podcast RSS feed generator
@@ -202,7 +202,12 @@ Edit `config/voice_config.json` to:
 - Adjust retry logic
 - Configure TTS settings
 
-**TTS providers**: The digest supports `edge_tts` (default), `pocket_tts` (local, English), and `elevenlabs`. Use `--tts-provider elevenlabs` and set the `ELEVENLABS_API_KEY` environment variable (get keys at [ElevenLabs](https://elevenlabs.io/)). Voice IDs and options are in `config/voice_config.json` under `tts_settings.elevenlabs`.
+**TTS providers**: Per-language configuration selects `phonon` (offline Bryony,
+English and Bella) or `edge_tts` (Polish). The legacy `dd_tts`, `pocket_tts` and
+`elevenlabs` adapters remain available through explicit `--tts-provider` overrides.
+Phonon requires the separate model-bearing image; it does not install or download
+models during generation and never silently falls back to another voice.
+See the [migration and deployment status](docs/PHONON-MIGRATION.md) before rollout.
 
 ### 5. Customize News Sources
 

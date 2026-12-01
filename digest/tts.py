@@ -344,7 +344,11 @@ async def generate_audio_digest(
         print("   🔊 Using Edge TTS")
     os.makedirs(os.path.dirname(output_filename), exist_ok=True)
 
-    if tts_provider == "pocket_tts":
+    if tts_provider == "phonon":
+        from .phonon import generate_audio
+        await generate_audio(digest_text, output_filename, voice_config, language)
+        print("   ✅ Phonon Bryony audio generated offline (Moonshine Voice 0.1.6)")
+    elif tts_provider == "pocket_tts":
         voice_id = pocket_voice or voice_config.get("voices", {}).get(language, {}).get("pocket_voice") or "alba"
         if hasattr(asyncio, "to_thread"):
             await asyncio.to_thread(

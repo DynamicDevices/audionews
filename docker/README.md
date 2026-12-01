@@ -1,5 +1,14 @@
 # CI Docker image (audionews-digest)
 
+## Phonon Bryony candidate
+
+See [the migration plan](../docs/PHONON-MIGRATION.md) for the separate
+`Dockerfile.phonon` image, hash-locked inference environment, model provenance,
+listening gate and digest-pinned rollout. Never replace the legacy image's
+`latest` tag to enable Bryony. The old Qwen service remains unchanged.
+
+## Legacy image
+
 Image used by GitHub Actions for the daily news digest workflow. Includes Python 3.11, ffmpeg, git, git-lfs, and pip dependencies from `requirements.txt`.
 
 ## Build locally

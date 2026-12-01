@@ -51,7 +51,14 @@ Controls voice settings and TTS configuration.
   - `pocket_voice`: Pocket TTS voice id (e.g. "alba") when using Pocket TTS
   - `elevenlabs_voice_id`: ElevenLabs voice id when using ElevenLabs (e.g. "EXAVITQu4vr4xnSDxMaL" = Rachel, "pNInz6obpgDQGcFmaJgB" = Adam)
   - `display_name`, `language`, `gender`, `provider`: metadata
-- `tts_settings`: Provider-specific options (Edge, Pocket, ElevenLabs)
+- `tts_settings`: Provider-specific options (Phonon, Edge, Qwen, Pocket, ElevenLabs)
+
+English and Bella select `phonon`: stock Bryony, British English, temperature0.3,
+Moonshine Voice0.1.6. `edge_voice` retains each edition's original Edge voice for
+explicit recovery; it is not the selected Phonon voice. Polish remains on Edge.
+The isolated inference image supplies the reviewed model configuration and runtime.
+See [deployment status](../docs/PHONON-MIGRATION.md); source configuration alone
+does not prove that the live feeds have migrated.
   - `edge_tts`:
     - `max_retries`: Number of retry attempts (5)
     - `initial_retry_delay`: Initial delay in seconds (5)
