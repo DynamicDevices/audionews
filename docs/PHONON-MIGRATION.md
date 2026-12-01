@@ -1,16 +1,26 @@
 # English and Bella voice migration
 
-Candidate only until full-bulletin listening acceptance and production validation.
+Listening accepted; production validation remains outstanding.
 
 ## Current candidate — 1 December2026
 
-Briar owns branch `feat/phonon-bryony-news`. The source and workflow are prepared
-locally; the image has not been published and the branch has not been merged.
-The workflow image tag is a candidate placeholder, not a deployable registry
-binding. Next: Alex listens, then publish the accepted image and replace the
-placeholder with its independently verified registry digest before review/CI/merge.
+Briar owns branch `feat/phonon-bryony-news`. Alex accepted both full-bulletin
+Bryony samples. The image is published as
+`dynamicdevices/audionews-digest:phonon-bryony-0.1.6-20261201-5694df5`.
+Independent registry readback verified manifest
+`sha256:d274c7f444cc45d309865fe617b53cea37d8fafcae7caba18b5a1a697f82de2d`
+and the matching local configuration digest below. The workflow pins that
+immutable manifest. Next: local review, exact-head CI, merge and live validation.
 
-All29 offline tests passed inside the new image with no network, a read-only
+The earlier repaired daily run `46746371459` generated all three editions and
+committed them, but Pages deployment failed: the artifact list omitted the just
+finalized Pages upload while showing four older artifacts. Later REST readback
+showed all five artifacts. Upload and deployment now use dependent jobs to avoid
+that immediate same-job handoff. This addresses the observed visibility race;
+successful deployment still needs live proof. The website archive is about
+2.1GB, above Pages' recommended 1GB size; no existing content was removed.
+
+All 30 offline tests passed inside the published image with no network, a read-only
 filesystem, no Linux capabilities, no-new-privileges and the caller's non-root UID.
 The application code was mounted read-only. This is local integration evidence,
 not a completed GitHub CI run or an independent review.

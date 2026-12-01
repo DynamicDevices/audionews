@@ -140,3 +140,16 @@ class TestPhonon(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("TTS_ARG", generation)
         self.assertNotIn("DD_TTS_TOKEN", generation)
         self.assertIn('matrix: { language: [en_GB, pl_PL, bella] }', generation)
+
+    def test_publishing_keeps_provenance_and_orders_pages_jobs(self):
+        root = Path(__file__).resolve().parent.parent
+        workflow = (root / ".github/workflows/daily-news-digest.yml").read_text()
+        self.assertIn('image: dynamicdevices/audionews-digest@sha256:', workflow)
+        self.assertNotIn('phonon-bryony-0.1.6-candidate', workflow)
+        self.assertIn('cp -a "docs/${LANG}/audio/news_digest_ai_${TODAY}.mp3.tts.json"', workflow)
+        self.assertIn('cp -a "$GENERATED_BACKUP/${LANG}/audio/news_digest_ai_${TODAY}.mp3.tts.json"', workflow)
+        prepare, deploy = workflow.split('  deploy-website:', 1)
+        self.assertIn('uses: actions/upload-pages-artifact@v5', prepare)
+        self.assertIn('needs: prepare-website', deploy)
+        self.assertNotIn('uses: actions/upload-pages-artifact', deploy)
+        self.assertIn('uses: actions/deploy-pages@v5', deploy)
