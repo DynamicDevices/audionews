@@ -1,0 +1,11 @@
+{
+  "voice": "phonon_bryony",
+  "temperature": 0.3,
+  "seconds": 90.88,
+  "sample_rate": 24000,
+  "synthesis_seconds": 26.226979149039835,
+  "sha256": "4614dcedc4226a5548639b9a9e98b75ae19b680834c3305d2fad2f95ebf15e92",
+  "provider": "phonon",
+  "sdk_version": "0.1.6",
+  "renderer_sha256": "17f68fdda276ae9555f576d698aa2e343c14963314a9e2ba24544cfab3f7d8f4"
+}
